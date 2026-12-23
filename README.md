@@ -29,9 +29,9 @@ They aren't signed, so you'll get a warning the first time:
 
 - **Windows** may say "Windows protected your PC". Choose **More info**, then **Run anyway**. If Smart App Control is
   on, Windows may block it with no way round that.
-- **macOS** says "PoolReads" Not Opened, because Apple hasn't checked it. Choose **Done**, open **System Settings >
-  Privacy & Security**, scroll down and choose **Open Anyway**. If the icon only bounces in the Dock, that message is
-  waiting for you, perhaps behind another window.
+- **macOS** says "Apple could not verify PoolReads is free of malware". Choose **Done**, not Move to Trash. Then
+  open **System Settings > Privacy & Security**, scroll down and choose **Open Anyway**. If the icon only bounces in
+  the Dock, that message is waiting for you, perhaps behind another window.
 
 Only do this with a copy from that page.
 
