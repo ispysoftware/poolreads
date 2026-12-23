@@ -124,5 +124,6 @@ download tests use a shell-script stand-in for audible-cli, so they only run on 
 
 ## Licence
 
-PoolReads is under the [GNU General Public License v3.0](LICENSE). The libraries and voice it uses have
+PoolReads is under the [GNU General Public License v3.0](LICENSE), with [an exception](LICENSE-EXCEPTION.md) that
+allows it to be combined with the FDK AAC library. The libraries and voice it uses have
 licences of their own, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

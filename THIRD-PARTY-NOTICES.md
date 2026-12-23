@@ -1,6 +1,7 @@
 # Third-party notices
 
-PoolReads' own code is under the licence in [LICENSE](LICENSE). It also uses the work below. The Rust libraries
+PoolReads' own code is under the licence in [LICENSE](LICENSE), with the exception in
+[LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md). It also uses the work below. The Rust libraries
 aren't copied into this repository: Cargo downloads them, with their full source and licence texts, when you
 build. `src-tauri/Cargo.lock` and `package-lock.json` list every dependency and its exact version.
 
