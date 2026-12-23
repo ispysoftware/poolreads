@@ -41,6 +41,12 @@ If you use the `.dmg`, macOS says "Apple could not verify PoolReads is free of m
 Trash. Then open **System Settings > Privacy & Security**, scroll down and choose **Open Anyway**. If the icon only
 bounces in the Dock, that message is waiting for you, perhaps behind another window.
 
+## What's been tried
+
+- **Windows:** everything, with a Shokz OpenSwim Pro.
+- **Mac with an Apple chip:** signing in to Audible and converting a book. Copying to a player hasn't been tried.
+- **Intel Mac and Linux:** only the automated tests, which install the app and open a test book.
+
 ## Licences and source
 
 PoolReads is under the GNU GPL 3.0, with an exception for the FDK AAC library. Each installer includes the licences of
