@@ -20,9 +20,48 @@ It's written to work on macOS and Linux too, but hasn't been used day to day the
 3. **Copy it over.** Plug in your player, pick it under Copy to, then choose Convert and copy. Eject the
    player before you unplug it.
 
-## Build and run
+## Download
 
-There are no ready-made downloads yet, so you build it yourself.
+Installers for Windows, macOS and Linux are on the [Releases page](https://github.com/ispysoftware/poolreads/releases),
+with a list of which file is for which computer. They aren't signed, so Windows and macOS warn you about them. Only
+install a copy from that page.
+
+### Windows
+
+Download the file ending in `_x64-setup.exe` and open it. **Windows will probably warn you: choose More info, then Run
+anyway.**
+
+![Drawing of the Windows warning. First choose More info, then choose Run anyway.](docs/windows-warning.svg)
+
+Or open PowerShell, paste this and press Enter. It downloads PoolReads, installs it and opens it, usually without that
+warning. Run it again to update. You can read [the script](install-windows.ps1) first.
+
+```
+irm https://raw.githubusercontent.com/ispysoftware/poolreads/main/install-windows.ps1 | iex
+```
+
+If Smart App Control is on in Windows 11, it may block PoolReads whichever way you install it.
+
+### Mac
+
+You need macOS 13 or later. The quickest way is to open Terminal, paste this and press Return. It downloads the right
+version, puts PoolReads in Applications and opens it, without a warning. Run it again to update. You can read
+[the script](install-mac.sh) first.
+
+```
+curl -fsSL https://raw.githubusercontent.com/ispysoftware/poolreads/main/install-mac.sh | bash
+```
+
+Or download the `.dmg` for your Mac. The first time you open the app, macOS says "Apple could not verify PoolReads is
+free of malware". Choose **Done**, not Move to Trash. Then open **System Settings > Privacy & Security**, scroll down
+and choose **Open Anyway**. If the icon only bounces in the Dock, that message is waiting for you, perhaps behind
+another window.
+
+### Linux
+
+Download the `.deb` for Ubuntu 22.04, Debian 12 or newer, or the `.rpm` for Fedora and similar.
+
+## Build it yourself
 
 1. Install [Rust](https://rustup.rs) and Node 22.12 or later, plus the
    [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your system.
@@ -120,7 +159,16 @@ the clock. Existing files are never overwritten, and a cancelled or failed copy 
 
 `cargo test` in `src-tauri`. They use short made-up recordings and need nothing installed. The Audible and
 download tests use a shell-script stand-in for audible-cli, so they only run on macOS and Linux and never go online.
-`cargo test --test install -- --ignored` does the real installation in a temporary folder.
+`cargo test --test install_online -- --ignored` does the real installation in a temporary folder.
+
+GitHub runs all of these on Windows, macOS and Linux for every pull request and every change to `main`
+(`.github/workflows/build.yml`). It also builds the installers, installs the app and opens it with a test book.
+
+## Making a release
+
+Raise `version` in `src-tauri/tauri.conf.json` and merge that into `main`. GitHub then puts the installers of every
+system that passed, and the full source, in a draft on the Releases page. Try them, then publish the draft. Until it's
+published, each change to `main` replaces the draft.
 
 ## Licence
 

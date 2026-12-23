@@ -1,0 +1,144 @@
+# Builds and tests PoolReads on Windows, macOS and Linux.
+# For changes to main it also puts the installers in a draft release, which only people who can edit the repository
+# can see. Publishing that draft on GitHub is what makes a release. To make the next one, raise the version in
+# src-tauri/tauri.conf.json: a version that's already published is left alone.
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces the run before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  draft:
+    name: Draft release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.draft.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Start a new draft
+        id: draft
+        run: |
+          tag=v$(jq -r .version src-tauri/tauri.conf.json)
+          state=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$state" = false ]; then
+            echo "::notice::$tag is already published, so there's no new draft"
+            exit 0
+          fi
+          if [ "$state" = true ]; then gh release delete "$tag" --yes; fi
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "PoolReads ${tag#v}" \
+            --notes-file .github/release-notes.md
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      # The licences call for the source of the libraries too, not only the app's own.
+      - name: Add the full source
+        if: steps.draft.outputs.tag
+        run: .github/scripts/pack-source.sh "${{ steps.draft.outputs.tag }}"
+
+  build:
+    name: ${{ matrix.name }}
+    needs: draft
+    # There's no draft for pull requests, but they're still built and tested.
+    if: ${{ !cancelled() && needs.draft.result != 'failure' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest, bundles: nsis }
+          - { name: macOS (Apple chip), os: macos-latest, bundles: 'app,dmg' }
+          - { name: macOS (Intel), os: macos-26-intel, bundles: 'app,dmg' }
+          # An older Ubuntu, because the app only runs on systems at least as new as the one that built it.
+          - { name: Linux, os: ubuntu-22.04, bundles: 'deb,rpm' }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install what Tauri needs on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils \
+            xvfb imagemagick
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Update Rust
+        run: rustup update stable --no-self-update && rustup default stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      # The Rust code won't compile without the interface it embeds.
+      - run: npm run build
+
+      - name: Test
+        working-directory: src-tauri
+        run: cargo test --locked --no-fail-fast
+
+      - name: Test installing audible-cli for real
+        if: success() || failure()
+        working-directory: src-tauri
+        run: cargo test --locked --test install_online -- --ignored
+
+      - name: Collect the licences
+        if: success() || failure()
+        run: node tools/licences.mjs src-tauri/gen/libraries.txt
+
+      - name: Build the app and its installers
+        if: success() || failure()
+        run: npm run tauri build -- --bundles ${{ matrix.bundles }} --config src-tauri/release.conf.json -- --locked
+
+      - name: Install it and open it with a book
+        run: .github/scripts/open-app.sh app.png
+
+      - name: Keep the picture of the open app
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Picture (${{ matrix.name }})
+          path: app.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # Only reached if everything above worked, so a system that fails gets no installer.
+      - name: Add the installers to the draft release
+        if: needs.draft.outputs.tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd src-tauri/target/release/bundle
+          shopt -s nullglob
+          gh release upload "${{ needs.draft.outputs.tag }}" --repo "$GITHUB_REPOSITORY" nsis/*.exe dmg/*.dmg deb/*.deb rpm/*.rpm
