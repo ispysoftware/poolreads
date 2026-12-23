@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" font-family="'Segoe UI', system-ui, sans-serif" role="img" aria-label="Drawing of the Windows warning. First choose More info, then choose Run anyway.">
+  <rect width="1000" height="440" rx="12" fill="#f3f6f8"/>
+  <g font-size="19" font-weight="600" fill="#12313d">
+    <circle cx="42" cy="34" r="15" fill="#0b5a78"/><text x="42" y="41" text-anchor="middle" fill="#fff">1</text>
+    <text x="68" y="41">Choose More info</text>
+    <circle cx="532" cy="34" r="15" fill="#0b5a78"/><text x="532" y="41" text-anchor="middle" fill="#fff">2</text>
+    <text x="558" y="41">Choose Run anyway</text>
+  </g>
+  <g fill="#fff">
+    <rect x="26" y="66" width="458" height="320" fill="#0a5ea8"/>
+    <text x="54" y="118" font-size="25">Windows protected your PC</text>
+    <g font-size="15">
+      <text x="54" y="158">Microsoft Defender SmartScreen prevented an</text>
+      <text x="54" y="180">unrecognized app from starting. Running this app</text>
+      <text x="54" y="202">might put your PC at risk.</text>
+      <text x="54" y="232" text-decoration="underline">More info</text>
+    </g>
+    <rect x="336" y="334" width="124" height="34" fill="none" stroke="#fff" stroke-width="1.5"/>
+    <text x="398" y="356" font-size="15" text-anchor="middle">Don't run</text>
+
+    <rect x="516" y="66" width="458" height="320" fill="#0a5ea8"/>
+    <text x="544" y="118" font-size="25">Windows protected your PC</text>
+    <g font-size="15">
+      <text x="544" y="158">Microsoft Defender SmartScreen prevented an</text>
+      <text x="544" y="180">unrecognized app from starting. Running this app</text>
+      <text x="544" y="202">might put your PC at risk.</text>
+      <text x="544" y="240">App:</text><text x="624" y="240">PoolReads_x64-setup.exe</text>
+      <text x="544" y="264">Publisher:</text><text x="624" y="264">Unknown publisher</text>
+    </g>
+    <rect x="690" y="334" width="124" height="34" fill="none" stroke="#fff" stroke-width="1.5"/>
+    <text x="752" y="356" font-size="15" text-anchor="middle">Run anyway</text>
+    <rect x="826" y="334" width="124" height="34" fill="none" stroke="#fff" stroke-width="1.5"/>
+    <text x="888" y="356" font-size="15" text-anchor="middle">Don't run</text>
+  </g>
+  <g fill="none" stroke="#ffd23f" stroke-width="4">
+    <rect x="44" y="212" width="86" height="30" rx="8"/>
+    <rect x="683" y="327" width="138" height="48" rx="8"/>
+  </g>
+  <text x="500" y="418" font-size="14" text-anchor="middle" fill="#4a626c">A drawing, not a screenshot. Yours may look a little different.</text>
+</svg>

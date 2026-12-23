@@ -9,7 +9,11 @@ book=$PWD/src-tauri/tests/data/book.m4b
 
 case $RUNNER_OS in
   Windows)
-    powershell -NoProfile -Command "Start-Process -Wait (Get-Item $bundle/nsis/*-setup.exe).FullName /S"
+    # Twice, because the second time it has a copy to replace.
+    for _ in 1 2; do
+      POOLREADS_SETUP=$(cygpath -wa "$bundle"/nsis/*-setup.exe) POOLREADS_NO_OPEN=1 \
+        powershell -NoProfile -Command "Get-Content -Raw install-windows.ps1 | iex"
+    done
     folder=$(cygpath "$LOCALAPPDATA")/PoolReads
     app=$folder/poolreads.exe
     ;;

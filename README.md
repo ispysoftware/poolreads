@@ -23,25 +23,43 @@ It's written to work on macOS and Linux too, but hasn't been used day to day the
 ## Download
 
 Installers for Windows, macOS and Linux are on the [Releases page](https://github.com/ispysoftware/poolreads/releases),
-with a list of which file is for which computer. Macs need macOS 13 or later.
+with a list of which file is for which computer. They aren't signed, so Windows and macOS warn you about them. Only
+install a copy from that page.
 
-The quickest way on a Mac is to open Terminal, paste this and press Return. It downloads the right version, puts
-PoolReads in Applications and opens it, without the warning below. Run it again to update. You can read
+### Windows
+
+Download the file ending in `_x64-setup.exe` and open it. **Windows will probably warn you: choose More info, then Run
+anyway.**
+
+![Drawing of the Windows warning. First choose More info, then choose Run anyway.](docs/windows-warning.svg)
+
+Or open PowerShell, paste this and press Enter. It downloads PoolReads, installs it and opens it, usually without that
+warning. Run it again to update. You can read [the script](install-windows.ps1) first.
+
+```
+irm https://raw.githubusercontent.com/ispysoftware/poolreads/main/install-windows.ps1 | iex
+```
+
+If Smart App Control is on in Windows 11, it may block PoolReads whichever way you install it.
+
+### Mac
+
+You need macOS 13 or later. The quickest way is to open Terminal, paste this and press Return. It downloads the right
+version, puts PoolReads in Applications and opens it, without a warning. Run it again to update. You can read
 [the script](install-mac.sh) first.
 
 ```
 curl -fsSL https://raw.githubusercontent.com/ispysoftware/poolreads/main/install-mac.sh | bash
 ```
 
-The installers aren't signed, so you'll get a warning the first time you open one you downloaded in a browser:
+Or download the `.dmg` for your Mac. The first time you open the app, macOS says "Apple could not verify PoolReads is
+free of malware". Choose **Done**, not Move to Trash. Then open **System Settings > Privacy & Security**, scroll down
+and choose **Open Anyway**. If the icon only bounces in the Dock, that message is waiting for you, perhaps behind
+another window.
 
-- **Windows** may say "Windows protected your PC". Choose **More info**, then **Run anyway**. If Smart App Control is
-  on, Windows may block it with no way round that.
-- **macOS** says "Apple could not verify PoolReads is free of malware". Choose **Done**, not Move to Trash. Then
-  open **System Settings > Privacy & Security**, scroll down and choose **Open Anyway**. If the icon only bounces in
-  the Dock, that message is waiting for you, perhaps behind another window.
+### Linux
 
-Only do this with a copy from that page.
+Download the `.deb` for Ubuntu 22.04, Debian 12 or newer, or the `.rpm` for Fedora and similar.
 
 ## Build it yourself
 
