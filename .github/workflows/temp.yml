@@ -1,0 +1,43 @@
+name: TEMPORARY Mac install
+on: pull_request
+permissions: { contents: write }
+jobs:
+  try:
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15, macos-26-intel] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          mkdir -p /tmp/site; gh release download v0.1.0 -R $GITHUB_REPOSITORY -p '*.dmg' -D /tmp/site
+          cat > /tmp/server.py <<'P'
+          import http.server, os
+          class H(http.server.BaseHTTPRequestHandler):
+              def go(self):
+                  name = self.path.split('/')[-1]; file = '/tmp/site/' + name
+                  if self.path == '/latest':
+                      self.send_response(302); self.send_header('Location', '/tag/v0.1.0'); self.end_headers()
+                  elif self.path == '/tag/v0.1.0':
+                      self.send_response(200); self.end_headers(); self.wfile.write(b'page')
+                  elif self.path.startswith('/download/v0.1.0/') and os.path.exists(file):
+                      self.send_response(200); self.send_header('Content-Length', str(os.path.getsize(file))); self.end_headers()
+                      self.wfile.write(open(file, 'rb').read())
+                  else: self.send_error(404)
+              do_GET = go
+          http.server.HTTPServer(('127.0.0.1', 8123), H).serve_forever()
+          P
+          python3 /tmp/server.py & sleep 2
+          sed 's#^releases=.*#releases=http://127.0.0.1:8123#' install-mac.sh > /tmp/i.sh
+          echo "== first"; cat /tmp/i.sh | bash
+          sleep 25; pgrep -x poolreads; file /Applications/PoolReads.app/Contents/MacOS/poolreads; uname -m
+          screencapture -x a.png; sips -Z 900 -s format jpeg -s formatOptions 40 a.png --out a.jpg >/dev/null
+          echo "PICSTART"; base64 < a.jpg | fold -w 1000; echo "PICEND"
+          echo "== while open"; cat /tmp/i.sh | bash && exit 1
+          pkill -x poolreads; sleep 2
+          echo "== update"; cat /tmp/i.sh | bash; sleep 5; pgrep -x poolreads; pkill -x poolreads; sleep 1
+          echo "== damaged"; echo junk > /tmp/site/PoolReads_0.1.0_aarch64.dmg; cp /tmp/site/PoolReads_0.1.0_aarch64.dmg /tmp/site/PoolReads_0.1.0_x64.dmg
+          cat /tmp/i.sh | bash && exit 1; test -d /Applications/PoolReads.app
+          echo "== missing"; rm /tmp/site/*; cat /tmp/i.sh | bash && exit 1
+          echo "== real address, nothing published"; cat install-mac.sh | bash && exit 1
+          echo ALL AS EXPECTED

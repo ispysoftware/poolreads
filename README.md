@@ -25,7 +25,15 @@ It's written to work on macOS and Linux too, but hasn't been used day to day the
 Installers for Windows, macOS and Linux are on the [Releases page](https://github.com/ispysoftware/poolreads/releases),
 with a list of which file is for which computer. Macs need macOS 13 or later.
 
-They aren't signed, so you'll get a warning the first time:
+The quickest way on a Mac is to open Terminal, paste this and press Return. It downloads the right version, puts
+PoolReads in Applications and opens it, without the warning below. Run it again to update. You can read
+[the script](install-mac.sh) first.
+
+```
+curl -fsSL https://raw.githubusercontent.com/ispysoftware/poolreads/main/install-mac.sh | bash
+```
+
+The installers aren't signed, so you'll get a warning the first time you open one you downloaded in a browser:
 
 - **Windows** may say "Windows protected your PC". Choose **More info**, then **Run anyway**. If Smart App Control is
   on, Windows may block it with no way round that.

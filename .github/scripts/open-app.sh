@@ -14,10 +14,12 @@ case $RUNNER_OS in
     app=$folder/poolreads.exe
     ;;
   macOS)
-    hdiutil attach -nobrowse -mountpoint /tmp/poolreads "$bundle"/dmg/*.dmg
-    cp -R /tmp/poolreads/PoolReads.app /Applications/
-    hdiutil detach /tmp/poolreads
+    # Twice, because the second time it has a copy to replace.
+    for _ in 1 2; do
+      POOLREADS_DMG=$(echo "$bundle"/dmg/*.dmg) POOLREADS_NO_OPEN=1 bash < install-mac.sh
+    done
     codesign --verify --deep --strict --verbose=2 /Applications/PoolReads.app
+    if xattr -r /Applications/PoolReads.app | grep quarantine; then exit 1; fi
     folder=/Applications/PoolReads.app/Contents/Resources
     ;;
   Linux)

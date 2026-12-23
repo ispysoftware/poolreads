@@ -11,7 +11,13 @@ screen. Each clip starts by saying where you are ("Chapter 3, part 2").
 | Ubuntu 22.04, Debian 12 or newer | `_amd64.deb` |
 | Fedora and similar | `.x86_64.rpm` |
 
-Macs need macOS 13 or later.
+Macs need macOS 13 or later. The quickest way to install on a Mac is to open Terminal, paste this and press Return. It
+downloads the right version, puts PoolReads in Applications and opens it, without the warning below.
+[Read the script](https://github.com/ispysoftware/poolreads/blob/main/install-mac.sh) first if you like.
+
+```
+curl -fsSL https://raw.githubusercontent.com/ispysoftware/poolreads/main/install-mac.sh | bash
+```
 
 ## The first time you open it
 
