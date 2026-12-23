@@ -191,13 +191,13 @@ fn cli(app: &AppHandle) -> Res<Cli> {
     Ok(Cli { exe, dir: audible_dir(app)? })
 }
 
-/// The folder unlocked books are saved in: the one chosen, or the usual one in your music folder.
+/// The folder unlocked books are saved in: the one chosen, or one named after the app in your music folder.
 fn books_dir(app: &AppHandle, chosen: Option<PathBuf>) -> Res<PathBuf> {
     match chosen {
         Some(dir) => Ok(dir),
         None => {
             let music = app.path().audio_dir().or_else(|_| app.path().app_data_dir()).map_err(|e| e.to_string())?;
-            Ok(audible::default_books_dir(&music, &app.package_info().name))
+            Ok(music.join(&app.package_info().name))
         }
     }
 }

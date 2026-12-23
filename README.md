@@ -54,7 +54,7 @@ and download. The app looks for it in a folder you choose, next to its own execu
 audible-cli with a Python of its own.
 
 - That copy goes in the app's local data folder under `audible-cli` (on Windows,
-  `%LOCALAPPDATA%\com.developerinabox.laploader\audible-cli`). It isn't updated by itself. To get a
+  `%LOCALAPPDATA%\com.developerinabox.poolreads\audible-cli`). It isn't updated by itself. To get a
   newer one, close the app, delete that folder and open the Audible tab again.
 - If you use your own copy, install it with `uv tool install audible-cli --with "audible>=0.13.1"`. Audible
   refuses downloads to a sign-in made with an older `audible` library
@@ -62,7 +62,7 @@ audible-cli with a Python of its own.
 - Signing in happens on Amazon's page in a separate window. audible-cli then registers this
   computer as a device on your Amazon account. Signing out takes it off again.
 - The app keeps its own audible-cli settings, apart from any you use in a terminal, in the app's
-  data folder under `audible` (on Windows, `%APPDATA%\com.developerinabox.laploader\audible`).
+  data folder under `audible` (on Windows, `%APPDATA%\com.developerinabox.poolreads\audible`).
   **The sign-in file there isn't password-protected, so treat that folder like a saved login and never share it.**
 - Books go in `PoolReads` in your music folder unless you choose somewhere else. They're
   named `Title [ASIN].m4b`, and that name is how the app knows a book is already there.

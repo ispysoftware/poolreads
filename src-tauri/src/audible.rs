@@ -14,21 +14,12 @@ use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
-// The app was called Lap Loader once. These names, and the identifier in tauri.conf.json, stay as they
-// were so that nobody loses their sign-in or settings.
-const PROFILE: &str = "laploader";
-const AUTH_FILE: &str = "laploader.json";
+const PROFILE: &str = "poolreads";
+const AUTH_FILE: &str = "poolreads.json";
 /// The marketplaces audible-cli accepts.
 pub const COUNTRIES: &[&str] = &["au", "us", "uk", "ca", "de", "fr", "it", "es", "in", "jp", "br"];
 /// What the address Amazon sends you to after signing in has in it.
 const CODE: &str = "openid.oa2.authorization_code=";
-
-/// Where unlocked books go unless you choose somewhere else: a folder named after the app, or the
-/// "Lap Loader" one from before it was renamed, if that's there.
-pub fn default_books_dir(music: &Path, app_name: &str) -> PathBuf {
-    let old = music.join("Lap Loader");
-    if old.is_dir() { old } else { music.join(app_name) }
-}
 
 #[derive(Clone, Debug)]
 pub struct Cli {
