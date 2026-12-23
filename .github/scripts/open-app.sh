@@ -19,7 +19,6 @@ case $RUNNER_OS in
     hdiutil detach /tmp/poolreads
     codesign --verify --deep --strict --verbose=2 /Applications/PoolReads.app
     folder=/Applications/PoolReads.app/Contents/Resources
-    app=/Applications/PoolReads.app/Contents/MacOS/poolreads
     ;;
   Linux)
     sudo apt-get install -y ./"$bundle"/deb/*.deb
@@ -36,9 +35,16 @@ for file in LICENSE.txt LICENSE-EXCEPTION.md THIRD-PARTY-NOTICES.md libraries.tx
   test -s "$folder/licences/$file"
 done
 
-"$app" "$book" &
-pid=$!
-sleep 30
+if [ "$RUNNER_OS" = macOS ]; then
+  # Through macOS, as it is from the Dock. This copy was never downloaded, so there's no warning to answer.
+  open /Applications/PoolReads.app --args "$book"
+  sleep 30
+  pid=$(pgrep -x poolreads || true)
+else
+  "$app" "$book" &
+  pid=$!
+  sleep 30
+fi
 
 case $RUNNER_OS in
   Windows)
@@ -61,9 +67,8 @@ case $RUNNER_OS in
     ;;
 esac
 
-if ! kill -0 "$pid" 2>/dev/null; then
-  wait "$pid" && code=0 || code=$?
-  echo "::error::The app closed by itself (exit code $code)"
+if [ -z "$pid" ] || ! kill -0 "$pid" 2>/dev/null; then
+  echo "::error::The app closed by itself"
   exit 1
 fi
 if [ "${colours:-101}" -le 100 ]; then
