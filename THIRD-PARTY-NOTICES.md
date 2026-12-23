@@ -5,6 +5,9 @@ PoolReads' own code is under the licence in [LICENSE](LICENSE), with the excepti
 aren't copied into this repository: Cargo downloads them, with their full source and licence texts, when you
 build. `src-tauri/Cargo.lock` and `package-lock.json` list every dependency and its exact version.
 
+The installers on the Releases page come with these notices and `libraries.txt`, which has the licences of every
+library. The source of all of them is on the same page, in the file ending in `-source-with-libraries.tar.xz`.
+
 An app you build has these libraries compiled in. If you give a built copy to anyone else, you need to
 meet their licences too, including passing on these notices and the source they call for.
 

@@ -20,9 +20,21 @@ It's written to work on macOS and Linux too, but hasn't been used day to day the
 3. **Copy it over.** Plug in your player, pick it under Copy to, then choose Convert and copy. Eject the
    player before you unplug it.
 
-## Build and run
+## Download
 
-There are no ready-made downloads yet, so you build it yourself.
+Installers for Windows, macOS and Linux are on the [Releases page](https://github.com/ispysoftware/poolreads/releases),
+with a list of which file is for which computer. Macs need macOS 13 or later.
+
+They aren't signed, so you'll get a warning the first time:
+
+- **Windows** may say "Windows protected your PC". Choose **More info**, then **Run anyway**. If Smart App Control is
+  on, Windows may block it with no way round that.
+- **macOS** says it can't check the app. Choose **Done**, open **System Settings > Privacy & Security**, scroll
+  down and choose **Open Anyway**.
+
+Only do this with a copy from that page.
+
+## Build it yourself
 
 1. Install [Rust](https://rustup.rs) and Node 22.12 or later, plus the
    [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your system.
@@ -117,8 +129,13 @@ download tests use a shell-script stand-in for audible-cli, so they only run on 
 `cargo test --test install_online -- --ignored` does the real installation in a temporary folder.
 
 GitHub runs all of these on Windows, macOS and Linux for every pull request and every change to `main`
-(`.github/workflows/build.yml`). It also builds the app and its installers and opens the app with a test book.
-The installers aren't kept or published. The only thing saved is a picture of the open app.
+(`.github/workflows/build.yml`). It also builds the installers, installs the app and opens it with a test book.
+
+## Making a release
+
+Raise `version` in `src-tauri/tauri.conf.json` and merge that into `main`. GitHub then puts the installers of every
+system that passed, and the full source, in a draft on the Releases page. Try them, then publish the draft. Until it's
+published, each change to `main` replaces the draft.
 
 ## Licence
 
