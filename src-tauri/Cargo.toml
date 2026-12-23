@@ -1,6 +1,6 @@
 [package]
 name = "poolreads"
-version = "0.1.0"
+version = "0.1.1"
 description = "Prepares audio for screenless swim players"
 edition = "2021"
 
@@ -26,7 +26,8 @@ aes = "0.9"
 cbc = "0.2"
 sha2 = "0.11"
 semver = "1"
-open = "5"
+# The feature asks Windows itself to open a page. Without it, this starts a hidden PowerShell, as malware often does.
+open = { version = "5", features = ["shellexecute-on-windows"] }
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 # The system's own TLS, which needs no extra build tools on Windows.
 ureq = { version = "3.6", default-features = false, features = ["native-tls-no-default", "json", "win-system-proxy"] }
