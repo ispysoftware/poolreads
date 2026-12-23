@@ -9,8 +9,9 @@ without looking.
 - Copies clips to the player one at a time and in order, for players that ignore file names.
 - Works with podcasts and music too, and doesn't need anything else installed to handle audio.
 
-It's a desktop app made with Tauri 2, Rust and Vue 3. It was made for the Shokz OpenSwim Pro on Windows.
-It's written to work on macOS and Linux too, but hasn't been used day to day there.
+It's a desktop app made with Tauri 2, Rust and Vue 3. It was made for the Shokz OpenSwim Pro on Windows. Signing in to
+Audible and converting a book have been tried on a Mac with an Apple chip too. On Intel Macs and Linux, only the
+automated tests have been run. Copying to a player hasn't been tried on a Mac or Linux.
 
 ## How to use it
 
