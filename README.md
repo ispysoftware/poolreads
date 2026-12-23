@@ -120,7 +120,11 @@ so leave them alone.
 
 `cargo test` in `src-tauri`. They use short made-up recordings and need nothing installed. The Audible and
 download tests use a shell-script stand-in for audible-cli, so they only run on macOS and Linux and never go online.
-`cargo test --test install -- --ignored` does the real installation in a temporary folder.
+`cargo test --test install_online -- --ignored` does the real installation in a temporary folder.
+
+GitHub runs all of these on Windows, macOS and Linux for every pull request and every change to `main`
+(`.github/workflows/build.yml`). It also builds the app and its installers and opens the app with a test book.
+The installers aren't kept or published. The only thing saved is a picture of the open app.
 
 ## Licence
 

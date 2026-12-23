@@ -1,0 +1,88 @@
+# Builds and tests PoolReads on Windows, macOS and Linux.
+# The installers are only made to check that they can be. They aren't uploaded or released on purpose: see "Tests" in
+# the README.
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces the run before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest }
+          - { name: macOS (Apple chip), os: macos-latest }
+          - { name: macOS (Intel), os: macos-26-intel }
+          - { name: Linux, os: ubuntu-latest }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install what Tauri needs on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils \
+            xvfb imagemagick
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Update Rust
+        run: rustup update stable --no-self-update && rustup default stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      # The Rust code won't compile without the interface it embeds.
+      - run: npm run build
+
+      - name: Test
+        working-directory: src-tauri
+        run: cargo test --locked --no-fail-fast
+
+      - name: Test installing audible-cli for real
+        if: success() || failure()
+        working-directory: src-tauri
+        run: cargo test --locked --test install_online -- --ignored
+
+      - name: Build the app and its installers
+        if: success() || failure()
+        run: npm run tauri build -- -- --locked
+
+      - name: Open the app with a book
+        run: .github/scripts/open-app.sh app.png
+
+      - name: Keep the picture of the open app
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Picture (${{ matrix.name }})
+          path: app.png
+          if-no-files-found: ignore
+          retention-days: 7

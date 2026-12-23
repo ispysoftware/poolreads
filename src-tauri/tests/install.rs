@@ -113,14 +113,3 @@ fn refuses_a_download_that_fails_its_checks() {
     let nobody = "http://127.0.0.1:1/latest";
     assert!(install(nobody, &dir, &|_| {}).unwrap_err().starts_with("Couldn't ask PyPI"));
 }
-
-/// The real thing, which goes online: `cargo test --test install -- --ignored`
-#[test]
-#[ignore = "downloads about 60 MB"]
-fn really_installs() {
-    let keep = tempfile::tempdir().unwrap();
-    let dir = keep.path().join("audible-cli");
-    let exe = install(app_lib::install::LATEST, &dir, &|_| {}).unwrap();
-    assert!(exe.starts_with(&dir));
-    assert_eq!(names_in(keep.path()), ["audible-cli"], "nothing left over");
-}
