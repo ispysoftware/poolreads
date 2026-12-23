@@ -63,7 +63,7 @@ jobs:
     # There's no draft for pull requests, but they're still built and tested.
     if: ${{ !cancelled() && needs.draft.result != 'failure' }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 120
     permissions:
       contents: write
     strategy:

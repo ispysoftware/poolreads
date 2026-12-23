@@ -50,12 +50,24 @@ case $RUNNER_OS in
       \$image.Save((Join-Path (Get-Location) '$picture'))"
     ;;
   macOS) screencapture -x "$picture" ;;
-  Linux) import -window root "$picture" ;;
+  Linux)
+    # The screen is plain black until the app draws something, which can take a while the first time.
+    for _ in {1..30}; do
+      import -window root "$picture"
+      colours=$(identify -format %k "$picture")
+      if [ "$colours" -gt 100 ]; then break; fi
+      sleep 3
+    done
+    ;;
 esac
 
 if ! kill -0 "$pid" 2>/dev/null; then
   wait "$pid" && code=0 || code=$?
   echo "::error::The app closed by itself (exit code $code)"
+  exit 1
+fi
+if [ "${colours:-101}" -le 100 ]; then
+  echo "::error::The app is running but its window is blank"
   exit 1
 fi
 echo "The app is still open"
