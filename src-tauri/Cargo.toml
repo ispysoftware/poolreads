@@ -25,6 +25,8 @@ mp3lame-encoder = "0.3"
 aes = "0.9"
 cbc = "0.2"
 sha2 = "0.11"
+semver = "1"
+open = "5"
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 # The system's own TLS, which needs no extra build tools on Windows.
 ureq = { version = "3.6", default-features = false, features = ["native-tls-no-default", "json", "win-system-proxy"] }

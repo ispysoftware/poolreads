@@ -7,6 +7,7 @@ use app_lib::engine::{probe, CANCELLED};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
+use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
@@ -49,7 +50,10 @@ fn setup() -> Setup {
     let root = keep.path().to_path_buf();
     let exe = root.join("bin/audible");
     fs::create_dir_all(root.join("bin")).unwrap();
-    fs::write(&exe, STAND_IN).unwrap();
+    // Made by another program. A file this one had open for writing could still be held by a program that another test
+    // was starting at that moment, and Linux won't run a file while it's being written ("Text file busy").
+    fs::write(root.join("stand-in"), STAND_IN).unwrap();
+    assert!(Command::new("cp").arg(root.join("stand-in")).arg(&exe).status().unwrap().success());
     fs::set_permissions(&exe, fs::Permissions::from_mode(0o755)).unwrap();
     fs::write(
         root.join("bin/library.json"),

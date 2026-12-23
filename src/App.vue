@@ -18,6 +18,7 @@ const saved = (() => {
 const settings = reactive({
   useChapters: true, targetMinutes: 8, quality: 'voice', keepMp3: true, announce: true, ownFolder: true, showHelp: true,
   audibleFolder: null, audibleCountry: 'au', booksFolder: null,
+  skippedUpdate: null, // the newer version whose notice was closed
   ...saved,
 })
 watch(settings, (s) => {
@@ -37,6 +38,7 @@ const cancelling = ref(false)
 const progress = ref(null)
 const message = ref(null) // { kind: 'error' | 'done', text }
 const dragging = ref(false)
+const update = ref(null) // { version, problem } when there's a newer PoolReads
 
 const usable = computed(() => sources.value.filter((s) => !s.problem))
 const totalBytes = computed(() => parts.value.reduce((n, p) => n + p.estBytes, 0))
@@ -186,6 +188,21 @@ function cancel() {
   invoke('cancel')
 }
 
+// Being offline, or GitHub not answering, isn't worth a message.
+async function checkUpdate() {
+  try {
+    const version = await invoke('check_update')
+    if (version && version !== settings.skippedUpdate) update.value = { version, problem: '' }
+  } catch { /* it looks again next time the app opens */ }
+}
+async function openDownloadPage() {
+  try { await invoke('open_download_page') } catch (e) { update.value.problem = String(e) }
+}
+function skipUpdate() {
+  settings.skippedUpdate = update.value.version
+  update.value = null
+}
+
 const stops = []
 let driveTimer
 onMounted(async () => {
@@ -197,6 +214,7 @@ onMounted(async () => {
     dragging.value = payload.type === 'enter' || payload.type === 'over'
     if (payload.type === 'drop') add(payload.paths)
   }))
+  checkUpdate()
   refreshDrives()
   driveTimer = setInterval(refreshDrives, 3000)
   add(await invoke('startup_files'))
@@ -215,6 +233,12 @@ onUnmounted(() => { stops.forEach((s) => s()); clearInterval(driveTimer) })
         {{ settings.showHelp ? 'Hide help' : 'Show help' }}
       </button>
     </nav>
+
+    <div v-if="update" class="update" role="status">
+      <p>PoolReads {{ update.version }} is available. <span v-if="update.problem">{{ update.problem }}</span></p>
+      <button @click="openDownloadPage">Open download page</button>
+      <button class="quiet" @click="skipUpdate">Skip this version</button>
+    </div>
 
     <aside v-show="settings.showHelp" id="help" class="help" aria-label="Help">
       <p>

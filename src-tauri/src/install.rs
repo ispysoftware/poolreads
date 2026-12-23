@@ -58,7 +58,7 @@ fn find_asset(release: &serde_json::Value, (has, end): (&str, &str)) -> Res<Asse
     })
 }
 
-fn agent() -> ureq::Agent {
+pub(crate) fn agent() -> ureq::Agent {
     ureq::Agent::config_builder()
         .tls_config(
             ureq::tls::TlsConfig::builder()

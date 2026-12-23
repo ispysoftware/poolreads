@@ -74,6 +74,11 @@ npm run tauri dev      # run it
 npm run tauri build    # make an installer for the system you're on
 ```
 
+## Updates
+
+Each time it opens, PoolReads asks GitHub for the version number of the newest release. If that's newer than yours, a
+line at the top links to the download page. Nothing is downloaded or installed by itself, and you can skip a version.
+
 ## What it reads
 
 MP3, M4A and M4B (AAC or Apple Lossless), raw AAC, FLAC, WAV and OGG Vorbis. It doesn't read WMA or Opus,
@@ -137,6 +142,7 @@ Turn these off with "Say the chapter and part number at the start of each file".
 - `src-tauri/src/mp4.rs` reads M4B chapters and turns Audible downloads into M4B files.
 - `src-tauri/src/audible.rs` runs audible-cli and saves the books. It doesn't depend on Tauri either.
 - `src-tauri/src/install.rs` installs audible-cli when there's no copy of it.
+- `src-tauri/src/update.rs` asks GitHub whether there's a newer version.
 - `src-tauri/src/lib.rs` holds the commands the interface calls.
 
 Files are split at chapter markers. Anything still more than 1.4 times the target length is
