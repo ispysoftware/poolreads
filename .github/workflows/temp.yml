@@ -1,0 +1,32 @@
+name: TEMPORARY Mac launch
+on: pull_request
+permissions: { contents: write }
+jobs:
+  try:
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - run: |
+          set +e
+          sw_vers; spctl --status
+          gh release download v0.1.0 -R $GITHUB_REPOSITORY -p '*aarch64.dmg'
+          hdiutil attach -nobrowse -mountpoint /tmp/pr *.dmg >/dev/null
+          codesign -dv --verbose=4 /tmp/pr/PoolReads.app 2>&1; codesign -d --entitlements - /tmp/pr/PoolReads.app 2>&1
+          pic() { screencapture -x $1.png; sips -Z 900 -s format jpeg -s formatOptions 40 $1.png --out $1.jpg >/dev/null; echo "PICSTART $1"; base64 < $1.jpg | fold -w 1000; echo "PICEND $1"; }
+          go() { n=$1; q=$2; shift 2
+            echo "##### $n"; sudo rm -rf /Applications/PoolReads.app; cp -R /tmp/pr/PoolReads.app /Applications/
+            [ -n "$q" ] && xattr -r -w com.apple.quarantine "$q;$(printf %x $(date +%s));Safari;$(uuidgen)" /Applications/PoolReads.app
+            start=$(date '+%Y-%m-%d %H:%M:%S')
+            open "$@" /Applications/PoolReads.app & sleep 25
+            pid=$(pgrep -x poolreads); echo "pid: $pid"
+            lsappinfo info -only pid,isFinishedLaunching,LSApplicationReadyToBeFrontableKey PoolReads; lsappinfo list | grep -A6 -i poolreads
+            pic $n
+            [ -n "$pid" ] && { sample $pid 2 -file $n.txt >/dev/null 2>&1; sed -n 1,90p $n.txt; }
+            log show --style compact --start "$start" --predicate 'process == "syspolicyd" OR process == "poolreads" OR eventMessage CONTAINS[c] "poolreads"' 2>/dev/null | cut -c1-260 | head -120
+            pkill -x poolreads; pkill -x CoreServicesUIAgent; sleep 3; }
+          go plain ""
+          go marked 0081
+          go approved 00c1
+          true
