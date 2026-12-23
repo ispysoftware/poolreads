@@ -54,7 +54,7 @@ and download. The app looks for it in a folder you choose, next to its own execu
 audible-cli with a Python of its own.
 
 - That copy goes in the app's local data folder under `audible-cli` (on Windows,
-  `%LOCALAPPDATA%\com.developerinabox.laploader\audible-cli`). It isn't updated by itself. To get a
+  `%LOCALAPPDATA%\com.developerinabox.poolreads\audible-cli`). It isn't updated by itself. To get a
   newer one, close the app, delete that folder and open the Audible tab again.
 - If you use your own copy, install it with `uv tool install audible-cli --with "audible>=0.13.1"`. Audible
   refuses downloads to a sign-in made with an older `audible` library
@@ -62,10 +62,10 @@ audible-cli with a Python of its own.
 - Signing in happens on Amazon's page in a separate window. audible-cli then registers this
   computer as a device on your Amazon account. Signing out takes it off again.
 - The app keeps its own audible-cli settings, apart from any you use in a terminal, in the app's
-  data folder under `audible` (on Windows, `%APPDATA%\com.developerinabox.laploader\audible`).
+  data folder under `audible` (on Windows, `%APPDATA%\com.developerinabox.poolreads\audible`).
   **The sign-in file there isn't password-protected, so treat that folder like a saved login and never share it.**
-- Books go in `PoolReads` in your music folder unless you choose somewhere else. (If there's a `Lap Loader`
-  folder there, from the app's old name, it uses that.) They're named `Title [ASIN].m4b`, and that name is how the app knows a book is already there.
+- Books go in `PoolReads` in your music folder unless you choose somewhere else. They're
+  named `Title [ASIN].m4b`, and that name is how the app knows a book is already there.
 - A stopped download carries on from where it was.
 
 PoolReads isn't connected with or endorsed by Audible, Amazon or Shokz. Their names belong to them.
@@ -109,12 +109,6 @@ many basic players play files in the order they were written. Some seem to go by
 which a FAT drive only keeps to two seconds, so each file is given a time two seconds after the one
 before, starting after any audio already on the player. That puts the last ones a few minutes ahead of
 the clock. Existing files are never overwritten, and a cancelled or failed copy removes only what it wrote.
-
-## The old name
-
-The app used to be called Lap Loader. The `identifier` in `src-tauri/tauri.conf.json`, and `PROFILE` and `AUTH_FILE`
-in `src-tauri/src/audible.rs`, still use that name on purpose. Existing sign-ins and settings are found by them,
-so leave them alone.
 
 ## Tests
 

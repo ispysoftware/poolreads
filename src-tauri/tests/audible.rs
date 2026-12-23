@@ -23,14 +23,14 @@ case "$1 $2 $3" in
     printf "Please insert the copied url (after login): " >&2
     read address || { echo "Aborted!" >&2; exit 1; }
     case "$address" in
-      *authorization_code=good*) echo '{}' > "$AUDIBLE_CONFIG_DIR/laploader.json" ;;
+      *authorization_code=good*) echo '{}' > "$AUDIBLE_CONFIG_DIR/poolreads.json" ;;
       *) echo "error: Amazon said no" >&2; exit 1 ;;
     esac ;;
-  "manage auth-file remove") rm "$AUDIBLE_CONFIG_DIR/laploader.json" ;;
+  "manage auth-file remove") rm "$AUDIBLE_CONFIG_DIR/poolreads.json" ;;
   "library export "*) cp "$here/library.json" "$(value_after --output "$@")" ;;
   "download --asin "*)
     [ -f "$here/slow" ] && exec sleep 30
-    [ -f "$AUDIBLE_CONFIG_DIR/laploader.json" ] || { echo "error: Client error '401 Unauthorized'" >&2; exit 1; }
+    [ -f "$AUDIBLE_CONFIG_DIR/poolreads.json" ] || { echo "error: Client error '401 Unauthorized'" >&2; exit 1; }
     out=$(value_after --output-dir "$@")
     cp "$here/book.m4b" "$out/$3-AAX_44_128.aaxc"
     cp "$here/book.voucher" "$out/$3-AAX_44_128.voucher" ;;
@@ -175,12 +175,4 @@ fn a_wrong_key_is_noticed() {
         assert!(result.unwrap_err().contains(says));
         assert!(!s.root.join("b").read_dir().unwrap().any(|_| true), "nothing unplayable in the books folder");
     }
-}
-
-#[test]
-fn keeps_using_the_books_folder_from_before_the_rename() {
-    let music = tempfile::tempdir().unwrap();
-    assert_eq!(default_books_dir(music.path(), "PoolReads"), music.path().join("PoolReads"));
-    std::fs::create_dir(music.path().join("Lap Loader")).unwrap();
-    assert_eq!(default_books_dir(music.path(), "PoolReads"), music.path().join("Lap Loader"));
 }
