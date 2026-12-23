@@ -8,6 +8,7 @@ pub mod install;
 mod mp3;
 mod mp4;
 mod speech;
+pub mod update;
 
 use audible::{Book, Cli, Login};
 use engine::{Options, Part, Progress, Res, Silence, Source, CANCELLED};
@@ -152,6 +153,18 @@ async fn start(app: AppHandle, parts: Vec<Part>, dest: PathBuf, folder: Option<S
 #[tauri::command]
 fn cancel(app: AppHandle) {
     app.state::<State>().cancel.store(true, Ordering::SeqCst);
+}
+
+/// The version of a newer PoolReads, if there is one.
+#[tauri::command]
+async fn check_update(app: AppHandle) -> Res<Option<String>> {
+    background(move || Ok(update::newer(update::LATEST, &app.package_info().version)?.map(|v| v.to_string()))).await
+}
+
+/// Opens the download page in the person's own browser.
+#[tauri::command]
+async fn open_download_page() -> Res<()> {
+    background(|| open::that_detached(update::PAGE).map_err(|e| format!("Couldn't open {}: {e}", update::PAGE))).await
 }
 
 // ------------------------------------------------------------------ Audible
@@ -360,6 +373,7 @@ pub fn run() {
         .manage(State::default())
         .invoke_handler(tauri::generate_handler![
             startup_files, read_files, make_plan, list_drives, free_space, start, cancel,
+            check_update, open_download_page,
             audible_status, audible_install, audible_login_begin, audible_login_window,
             audible_login_finish, audible_login_cancel, audible_sign_out, audible_library, audible_fetch
         ])

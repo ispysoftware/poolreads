@@ -28,6 +28,8 @@ small { color: var(--soft); font-size: 12px; }
 .tabs .help-toggle:hover { border-color: transparent; color: var(--text); }
 .help { background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 24px 12px; display: grid; gap: 6px; max-height: 40vh; overflow-y: auto; flex: none; }
 .help ol { padding-left: 18px; display: grid; gap: 3px; }
+.update { background: var(--panel); border-bottom: 1px solid var(--line); padding: 8px 12px 8px 24px; display: flex; align-items: center; gap: 8px; flex: none; }
+.update p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .app.dragging .files { outline: 3px solid var(--pool); outline-offset: -3px; }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
 section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
