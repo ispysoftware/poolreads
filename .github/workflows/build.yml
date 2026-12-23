@@ -25,7 +25,7 @@ defaults:
 jobs:
   draft:
     name: Draft release
-    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request' # TEMPORARY
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -48,7 +48,7 @@ jobs:
             exit 0
           fi
           if [ "$state" = true ]; then gh release delete "$tag" --yes; fi
-          gh release create "$tag" --draft --target "${GITHUB_HEAD_REF:-$GITHUB_SHA}" --title "PoolReads ${tag#v}" \
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "PoolReads ${tag#v}" \
             --notes-file .github/release-notes.md
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
@@ -123,14 +123,6 @@ jobs:
 
       - name: Install it and open it with a book
         run: .github/scripts/open-app.sh app.png
-
-      - name: TEMPORARY print the picture
-        if: success() || failure()
-        run: |
-          if [ "$RUNNER_OS" = macOS ]; then sips -Z 1000 -s format jpeg -s formatOptions 50 app.png --out p.jpg
-          elif [ "$RUNNER_OS" = Windows ]; then magick app.png -resize 1000x -quality 50 p.jpg
-          else convert app.png -resize 1000x -quality 50 p.jpg; fi
-          echo PICSTART; base64 < p.jpg | tr -d '\r' | fold -w 1000; echo; echo PICEND
 
       - name: Keep the picture of the open app
         if: success() || failure()
