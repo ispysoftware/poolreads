@@ -47,6 +47,17 @@ pub struct Source {
     pub problem: Option<String>,
 }
 
+/// What to say at the start of each part.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Announce {
+    None,
+    /// The chapter and part number.
+    Chapter,
+    /// How far into the book the part starts.
+    Time,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Options {
@@ -56,8 +67,7 @@ pub struct Options {
     pub mono: bool,
     /// Cut MP3 sources without re-encoding them.
     pub keep_mp3: bool,
-    /// Say the chapter and part number at the start of each part.
-    pub announce: bool,
+    pub announce: Announce,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -328,7 +338,13 @@ fn cuts(start: f64, end: f64, target: f64, silences: &[Silence]) -> Vec<(f64, bo
 pub fn plan(sources: &[(Source, Vec<Silence>)], o: &Options) -> Vec<Part> {
     let mut parts = Vec::new();
     let usable: Vec<_> = sources.iter().filter(|(s, _)| s.problem.is_none()).collect();
+    // Where the current file starts in its book, for books that come as several files.
+    let mut offset = 0.0;
     for (n, (src, silences)) in usable.iter().enumerate() {
+        offset = match n.checked_sub(1).map(|before| &usable[before].0) {
+            Some(before) if !src.album.is_empty() && src.album == before.album => offset + before.duration,
+            _ => 0.0,
+        };
         let secs = sections(src, o.use_chapters);
         let copy = o.keep_mp3 && src.codec == "mp3" && ext(&src.path) == "mp3";
         let titles: Vec<&str> = secs.iter().map(|(title, ..)| title.as_str()).collect();
@@ -339,7 +355,11 @@ pub fn plan(sources: &[(Source, Vec<Silence>)], o: &Options) -> Vec<Part> {
             let mut from = *start;
             for (i, (to, clean)) in inner.into_iter().chain([(*end, true)]).enumerate() {
                 let bits = if copy { src.bitrate as f64 } else { f64::from(o.bitrate_kbps) * 1000.0 };
-                let spoken = if o.announce { speech::with_part(lead, i + 1, count) } else { Vec::new() };
+                let spoken = match o.announce {
+                    Announce::None => Vec::new(),
+                    Announce::Chapter => speech::with_part(lead, i + 1, count),
+                    Announce::Time => speech::time(offset + from),
+                };
                 let extra = if spoken.is_empty() { 0.0 } else { 4.0 };
                 parts.push(Part {
                     source: src.path.clone(),

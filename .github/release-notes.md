@@ -1,5 +1,5 @@
 PoolReads splits audiobooks into short, numbered clips for simple MP3 players, such as swim headphones with no
-screen. Each clip starts by saying where you are ("Chapter 3, part 2").
+screen. Each clip starts by saying where you are ("Chapter 3, part 2" or "1 hour, 20 minutes").
 
 ## Which file to download
 
