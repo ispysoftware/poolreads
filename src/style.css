@@ -71,7 +71,7 @@ input { accent-color: var(--pool); }
 fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 12px 14px; display: grid; gap: 9px; min-width: 0; }
 h3 { margin: 0; font-size: 14px; font-weight: 650; }
 .row { display: flex; align-items: center; gap: 10px; }
-.row > span { width: 58px; }
+.row > span { width: 66px; }
 .row input, .row select { flex: 1; min-width: 0; }
 .row output { width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
 .check { display: flex; align-items: baseline; gap: 7px; }

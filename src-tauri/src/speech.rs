@@ -1,4 +1,4 @@
-//! The words spoken at the start of each part, such as "Chapter 3, part 2".
+//! The words spoken at the start of each part, such as "Chapter 3, part 2" or "1 hour, 20 minutes".
 //!
 //! They're recordings built into the app (`voice.zip`, made by `tools/make_voice.py`), so they sound
 //! the same on every system. The recordings can't say arbitrary names, so a chapter that has a
@@ -145,6 +145,24 @@ pub fn with_part(lead: &[String], part: usize, count: usize) -> Vec<String> {
     clips
 }
 
+/// How far into a book something is, to the nearest minute.
+pub fn time(seconds: f64) -> Vec<String> {
+    if seconds < 1.0 {
+        return vec!["beginning".into()];
+    }
+    let total = (seconds / 60.0).round().max(1.0) as usize;
+    let (hours, minutes) = (total / 60, total % 60);
+    let mut clips = match (hours / 100 * 100, hours % 100) {
+        _ if hours == 0 || hours > MOST => Vec::new(),
+        (0, _) | (_, 0) => vec![format!("hours-{hours}")],
+        (hundreds, rest) => vec![format!("hours-{hundreds}-and"), format!("hours-{rest}")],
+    };
+    if minutes > 0 {
+        clips.push(format!("minutes-{minutes}"));
+    }
+    clips
+}
+
 /// Measures how loud speech is, leaving out the pauses.
 #[derive(Default)]
 pub struct Loudness {
@@ -280,11 +298,29 @@ mod tests {
     }
 
     #[test]
+    fn says_times_to_the_nearest_minute() {
+        for (seconds, expected) in [
+            (0.0, "beginning"),
+            (20.0, "minutes-1"),
+            (89.0, "minutes-1"),
+            (480.0, "minutes-8"),
+            (3580.0, "hours-1"),
+            (4800.0, "hours-1 minutes-20"),
+            (7200.0, "hours-2"),
+            (443_100.0, "hours-100-and hours-23 minutes-5"),
+        ] {
+            assert_eq!(time(seconds).join(" "), expected, "{seconds}");
+        }
+    }
+
+    #[test]
     fn every_recording_is_there() {
         let mut names: Vec<String> = NAMED.iter().map(|(_, clip)| clip.to_string()).collect();
         for kind in ["chapter", "part", "track"] {
             names.extend((1..=MOST).flat_map(|n| numbered(kind, n)));
         }
+        names.extend(time(0.0));
+        names.extend((1..=MOST * 60).step_by(59).flat_map(|m| time(m as f64 * 60.0)));
         names.sort();
         names.dedup();
         let zip = zip::ZipArchive::new(Cursor::new(VOICE)).unwrap();

@@ -1,11 +1,11 @@
 # PoolReads
 
 PoolReads splits audiobooks into short, numbered clips for simple MP3 players, such as swim headphones
-with no screen. Each clip starts by saying where you are ("Chapter 3, part 2"), so you can find your place
-without looking.
+with no screen. Each clip starts by saying where you are ("Chapter 3, part 2" or "1 hour, 20 minutes"), so you
+can find your place without looking.
 
 - Splits at chapter markers, then at natural pauses, so clips don't cut off mid-sentence where it can be helped.
-- Announces the chapter and part number at the start of each clip.
+- Announces the chapter and part, or how far into the book you are, at the start of each clip.
 - Copies clips to the player one at a time and in order, for players that ignore file names.
 - Works with podcasts and music too, and doesn't need anything else installed to handle audio.
 
@@ -117,7 +117,15 @@ PoolReads isn't connected with or endorsed by Audible, Amazon or Shokz. Their na
 
 ## Announcements
 
-Turn these off with "Say the chapter and part number at the start of each file".
+Choose what's said at the start of each file under Announce:
+
+- **None** says nothing.
+- **Chapter and Part** says something like "Chapter 3, part 2".
+- **Time** says how far into the book the file starts, to the nearest minute, such as "1 hour, 20 minutes". The
+  first file says "Beginning". If a book comes as several files with the same album name, the time carries on
+  from one to the next.
+
+How they work:
 
 - The words are recordings built into the app, so they're the same on every system and nothing goes online.
   They're played about as loud as the audio that follows.

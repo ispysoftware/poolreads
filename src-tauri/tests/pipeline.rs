@@ -37,7 +37,7 @@ fn vbr_mp3(seconds: usize) -> Vec<u8> {
 }
 
 fn opts() -> Options {
-    Options { use_chapters: true, target_minutes: 2.0, bitrate_kbps: 64, mono: true, keep_mp3: true, announce: false }
+    Options { use_chapters: true, target_minutes: 2.0, bitrate_kbps: 64, mono: true, keep_mp3: true, announce: Announce::None }
 }
 
 fn plan_for(path: &Path, o: &Options) -> Vec<Part> {
@@ -150,7 +150,7 @@ fn spoken_start(file: &Path, plain: &Path) -> f64 {
 #[test]
 fn announces_chapters_and_parts() {
     let dir = tempfile::tempdir().unwrap();
-    let o = Options { announce: true, ..opts() };
+    let o = Options { announce: Announce::Chapter, ..opts() };
     let parts = plan_for(&book(dir.path()), &o);
     let spoken: Vec<_> = parts.iter().map(|p| p.spoken.join(" ")).collect();
     assert_eq!(spoken, [
@@ -172,12 +172,38 @@ fn announces_chapters_and_parts() {
 }
 
 #[test]
+fn announces_the_time() {
+    let dir = tempfile::tempdir().unwrap();
+    let o = Options { announce: Announce::Time, ..opts() };
+    let src = probe(&book(dir.path()));
+    let pauses = find_silences(&src, &|| false, &|_| {}).unwrap();
+    let said = |parts: &[Part]| parts.iter().map(|p| p.spoken.join(" ")).collect::<Vec<_>>();
+    let one = plan(&[(src.clone(), pauses.clone())], &o);
+    for (p, said) in one.iter().zip(said(&one)).skip(1) {
+        assert_eq!(said, format!("minutes-{}", (p.start / 60.0).round().max(1.0)), "{}", p.start);
+    }
+    assert_eq!(one[0].spoken, ["beginning"]);
+    let dest = tempfile::tempdir().unwrap();
+    let out = go(&one, dest.path()).unwrap();
+    for p in &one {
+        let extra = probe(&out.join(&p.file_name)).duration - (p.end - p.start);
+        assert!((1.0..4.0).contains(&extra), "{}: {extra}", p.file_name);
+    }
+
+    // The time carries on through the files of one book, and starts again for another.
+    let file = |album: &str| (Source { album: album.into(), ..src.clone() }, pauses.clone());
+    let several = said(&plan(&[file("One"), file("One"), file("Two"), file(""), file("")], &o));
+    let firsts: Vec<_> = several.iter().step_by(one.len()).collect();
+    assert_eq!(firsts, ["beginning", "minutes-10", "beginning", "beginning", "beginning"]);
+}
+
+#[test]
 fn announces_without_reencoding_the_rest() {
     let dir = tempfile::tempdir().unwrap();
     let mp3 = dir.path().join("talk.mp3");
     for seconds in [30, 300] {
         std::fs::write(&mp3, vbr_mp3(seconds)).unwrap();
-        let o = Options { announce: true, ..opts() };
+        let o = Options { announce: Announce::Chapter, ..opts() };
         let parts = plan_for(&mp3, &o);
         assert_eq!(parts[0].spoken, ["part-1"]);
         assert!(parts.iter().all(|p| p.copy));

@@ -12,11 +12,15 @@ const QUALITY = {
   music: { label: 'Music (stereo, 192 kbps)', bitrateKbps: 192, mono: false },
 }
 
+const ANNOUNCE = { none: 'None', chapter: 'Chapter and Part', time: 'Time' }
+
 const saved = (() => {
   try { return JSON.parse(localStorage.getItem('settings')) || {} } catch { return {} }
 })()
+// This used to be a tick box.
+if (typeof saved.announce === 'boolean') saved.announce = saved.announce ? 'chapter' : 'none'
 const settings = reactive({
-  useChapters: true, targetMinutes: 8, quality: 'voice', keepMp3: true, announce: true, ownFolder: true, showHelp: true,
+  useChapters: true, targetMinutes: 8, quality: 'voice', keepMp3: true, announce: 'chapter', ownFolder: true, showHelp: true,
   audibleFolder: null, audibleCountry: 'au', booksFolder: null,
   skippedUpdate: null, // the newer version whose notice was closed
   ...saved,
@@ -243,8 +247,8 @@ onUnmounted(() => { stops.forEach((s) => s()); clearInterval(driveTimer) })
     <aside v-show="settings.showHelp" id="help" class="help" aria-label="Help">
       <p>
         PoolReads turns audiobooks, podcasts and music into short, numbered MP3s and copies them to a
-        swim player or any simple MP3 player. Each file can start by saying its chapter and part, so you
-        know where you are without a screen.
+        swim player or any simple MP3 player. Each file can start by saying its chapter and part, or
+        how far into the book it is, so you know where you are without a screen.
       </p>
       <ol>
         <li><b>Add a book.</b> Drop files into the Convert tab. For a book in your own Audible library, sign in on the Audible tab, choose Get, then Add to Convert.</li>
@@ -296,9 +300,11 @@ onUnmounted(() => { stops.forEach((s) => s()); clearInterval(driveTimer) })
             <input v-model="settings.useChapters" type="checkbox" />
             <span>Start a new file at each chapter</span>
           </label>
-          <label class="check">
-            <input v-model="settings.announce" type="checkbox" />
-            <span>Say the chapter and part number at the start of each file</span>
+          <label class="row">
+            <span>Announce</span>
+            <select v-model="settings.announce">
+              <option v-for="(name, k) in ANNOUNCE" :key="k" :value="k">{{ name }}</option>
+            </select>
           </label>
           <label class="row">
             <span>Quality</span>

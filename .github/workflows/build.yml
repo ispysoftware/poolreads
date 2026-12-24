@@ -119,7 +119,19 @@ jobs:
 
       - name: Build the app and its installers
         if: success() || failure()
-        run: npm run tauri build -- --bundles ${{ matrix.bundles }} --config src-tauri/release.conf.json -- --locked
+        # Making the .dmg mounts it, and sometimes macOS is still reading it when it has to be ejected ("Resource
+        # busy"). That passes, so Macs get three tries. Only the bundling is done again.
+        run: |
+          tries=${{ runner.os == 'macOS' && 3 || 1 }}
+          until npm run tauri build -- --bundles ${{ matrix.bundles }} --config src-tauri/release.conf.json -- --locked; do
+            tries=$((tries - 1))
+            if [ "$tries" = 0 ]; then exit 1; fi
+            sleep 20
+            for volume in /Volumes/PoolReads* /Volumes/dmg.*; do
+              if [ -d "$volume" ]; then hdiutil detach "$volume" -force || true; fi
+            done
+            rm -f src-tauri/target/release/bundle/*/rw.*.dmg
+          done
 
       - name: Install it and open it with a book
         run: .github/scripts/open-app.sh app.png
