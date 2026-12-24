@@ -21,8 +21,10 @@ VOICE, LANGUAGE, SPEED = "bm_george", "en-gb", 1.0
 # Clips that came out unclear at the usual speed.
 SPEEDS = {
     "8": 1.05, "9": 1.1, "10": 1.1, "68": 1.1, "72": 1.1, "83": 1.1,
-    "chapter-1": 0.9, "chapter-36": 1.1, "part-9": 1.1, "track-4": 1.15, "hours-1": 1.15,
+    "chapter-1": 0.9, "chapter-36": 1.1, "part-9": 1.1, "track-4": 1.15,
 }
+# On their own these end in a hiss that sounds like an "s" ("one hours"), so more is said and then cut off.
+THEN = {"hours-1": ". Ten minutes", "minutes-1": ", ten seconds"}
 
 ONES = """zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen
 fifteen sixteen seventeen eighteen nineteen""".split()
@@ -77,9 +79,19 @@ def tidy(sound, rate):
     return sound * min(0.1 / speaking, 0.95 / np.abs(sound).max())
 
 
+def before_pause(sound, rate):
+    """What comes before the longest pause."""
+    block = rate // 100
+    level = np.array([np.sqrt(np.mean(sound[i:i + block] ** 2)) for i in range(0, len(sound), block)])
+    loud = np.flatnonzero(level > level.max() * 0.02)
+    return sound[:(loud[np.argmax(np.diff(loud))] + 1) * block]
+
+
 def record(kokoro, name, text):
     end = "" if name.endswith("-and") else "."
-    sound, rate = kokoro.create(text + end, voice=VOICE, speed=SPEEDS.get(name, SPEED), lang=LANGUAGE)
+    sound, rate = kokoro.create(text + THEN.get(name, "") + end, voice=VOICE, speed=SPEEDS.get(name, SPEED), lang=LANGUAGE)
+    if name in THEN:
+        sound = before_pause(sound, rate)
     return subprocess.run(
         ["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(rate), "-ac", "1", "-i", "-",
          "-b:a", "48k", "-map_metadata", "-1", "-f", "mp3", "-"],
